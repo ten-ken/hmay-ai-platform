@@ -1,0 +1,51 @@
+server:
+  port: 8000
+
+spring:
+  application:
+    name: hmay-gateway
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        username: nacos
+        password: nacos
+    gateway:
+      routes:
+        # A服务 — 认证登录 + RBAC系统管理
+        - id: hmay-auth-service
+          uri: lb://hmay-auth-service
+          predicates:
+            - Path=/auth/**,/api/**
+        # B服务 — 业务微服务 (订单管理)
+        - id: hmay-business-service
+          uri: lb://hmay-business-service
+          predicates:
+            - Path=/biz/**
+        # AI服务
+        - id: hmay-ai-service
+          uri: lb://hmay-ai-service
+          predicates:
+            - Path=/ai/**
+    sentinel:
+      transport:
+        dashboard: 127.0.0.1:8718
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    db:
+      enabled: false
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://127.0.0.1:9411/api/v2/spans

@@ -1,0 +1,30 @@
+﻿server:
+  port: 8003
+
+spring:
+  application:
+    name: hmay-ai-service
+  ai:
+    openai:
+      base-url: https://api.openai.com
+      api-key: ${OPENAI_API_KEY:sk-your-key}
+      chat:
+        options:
+          model: gpt-3.5-turbo
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        username: nacos
+        password: nacos
+    sentinel:
+      transport:
+        dashboard: 127.0.0.1:8718
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://127.0.0.1:9411/api/v2/spans

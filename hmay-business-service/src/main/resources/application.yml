@@ -1,0 +1,44 @@
+server:
+  port: 8002
+
+spring:
+  application:
+    name: hmay-business-service
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/hmay_business?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: swc123456
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        username: nacos
+        password: nacos
+    sentinel:
+      transport:
+        dashboard: 127.0.0.1:8718
+      eager: true
+    loadbalancer:
+      configurations: default  # 使用默认轮询策略
+
+# Feign + Sentinel 集成 (熔断降级)
+feign:
+  sentinel:
+    enabled: true
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0  # 采样率 (生产环境建议 0.1)
+  zipkin:
+    tracing:
+      endpoint: http://127.0.0.1:9411/api/v2/spans

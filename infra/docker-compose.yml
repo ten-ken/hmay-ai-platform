@@ -1,0 +1,72 @@
+﻿version: "3.8"
+services:
+  mysql:
+    image: mysql:5.7
+    container_name: hmay-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    container_name: hmay-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nacos:
+    image: nacos/nacos-server:v3.0.3
+    container_name: hmay-nacos
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "true"
+      NACOS_AUTH_TOKEN: "SecretKey012345678901234567890123456789012345678901234567890123456789"
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  seata-server:
+    image: seataio/seata-server:2.0.0
+    container_name: hmay-seata
+    environment:
+      SEATA_IP: host.docker.internal
+      SEATA_PORT: 8091
+      STORE_MODE: db
+    ports:
+      - "8091:8091"
+      - "58080:58080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: hmay-zipkin
+    environment:
+      STORAGE_TYPE: mem
+    ports:
+      - "9411:9411"
+
+volumes:
+  mysql-data:
+  redis-data:
+
